@@ -1,0 +1,22 @@
+{
+  "id": "brand-character-kit",
+  "title": "Brand Character Kit",
+  "for": "A client that needs its own recurring face: one original avatar, a first photo set and a talking clip.",
+  "quality": "test-then-final",
+  "deliverables": [
+    {"item": "avatar", "qty": 1, "label": "Original avatar + identity sheet"},
+    {"item": "photo", "qty": 6, "label": "Photos with the client's product"},
+    {"item": "video5", "qty": 1, "label": "5 s talking clip"},
+    {"item": "formats", "qty": 6, "label": "Every placement of the 6 photos"},
+    {"item": "approval", "qty": 1, "label": "Client approval PDF"}
+  ],
+  "steps": [
+    "Avatar Bible from the brief + brand rules + taste profile",
+    "Hero options in Test (role hero), the user picks, then Final + upscale",
+    "Identity sheet (3-panel grey for video, 5-view for angles)",
+    "Packshot of each product (role product) if not in the Library yet",
+    "Photos: angle role, best-of-3 in Test, QC, Final on the picks",
+    "Talking clip: i2v role from the best photo",
+    "deliver --formats 4:5,9:16,16:9,1:1 --zip, approval PDF"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "product-launch",
+  "title": "Product launch pack",
+  "for": "Launching one product with an existing avatar: packshot, lifestyle photos, a clip, a carousel and a reel.",
+  "quality": "test-then-final",
+  "deliverables": [
+    {"item": "packshot", "qty": 1, "label": "Packshot with the exact label"},
+    {"item": "photo", "qty": 4, "label": "Avatar + product photos (angles, selfie, macro)"},
+    {"item": "video5", "qty": 1, "label": "5 s product clip"},
+    {"item": "carousel", "qty": 1, "label": "Carousel with the brand keyword"},
+    {"item": "reel", "qty": 1, "label": "15 s reel with end card"},
+    {"item": "formats", "qty": 6, "label": "Every placement of the finals"},
+    {"item": "approval", "qty": 1, "label": "Client approval PDF"}
+  ],
+  "steps": [
+    "Packshot first (role product): label text checked letter by letter",
+    "Photos with the angle role, product large in frame (label lock)",
+    "Clip with the i2v role from the strongest photo",
+    "Carousel and reel assembled locally (no credits)",
+    "deliver --formats 4:5,9:16,16:9,1:1 --zip --final"
+  ]
+}

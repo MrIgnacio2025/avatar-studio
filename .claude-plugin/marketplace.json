@@ -1,0 +1,23 @@
+{
+  "name": "avatar-studio-plugins",
+  "owner": {
+    "name": "YucaProject"
+  },
+  "description": "Avatar Studio by YucaProject.",
+  "plugins": [
+    {
+      "name": "avatar-studio",
+      "source": "./plugins/avatar-studio",
+      "version": "1.2.0",
+      "category": "design",
+      "description": "AI avatar and content studio for agencies: hyper-real avatars, product photos, videos and montages with Higgsfield, saved to Google Drive, with clients, projects, time tracking, costs per project, estimates, client delivery packs with AI labels and a console.",
+      "tags": [
+        "avatar",
+        "higgsfield",
+        "agency",
+        "ugc",
+        "google-drive"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "monthly-content",
+  "title": "30-day content pack",
+  "for": "Always-on social content for one month with the client's avatar.",
+  "quality": "test-then-final",
+  "deliverables": [
+    {"item": "photo", "qty": 12, "label": "Photos (3 per week)"},
+    {"item": "video5", "qty": 4, "label": "Clips (1 per week)"},
+    {"item": "carousel", "qty": 4, "label": "Carousels (1 per week)"},
+    {"item": "reel", "qty": 4, "label": "Reels (1 per week)"},
+    {"item": "formats", "qty": 12, "label": "Every placement of the photos"}
+  ],
+  "steps": [
+    "Plan the month: 4 themes x 3 shots from proven recipes first",
+    "Queue the Test round (queue add, quote, user OK, queue run with a credit cap)",
+    "QC + user picks, Final round only for the picks",
+    "Carousels and reels assembled locally",
+    "Deliver week by week (deliver --add) or all at once"
+  ]
+}

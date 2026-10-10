@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hey.studio/avatar-studio/avatar.schema.json",
+  "title": "Avatar Bible",
+  "description": "One file per avatar (avatar.json). Mirrors db/supabase-schema.sql table `avatars` so Phase-2 migration is a straight import.",
+  "type": "object",
+  "required": ["id", "name", "status", "identity", "rights"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "slug, also the folder name" },
+    "name": { "type": "string", "minLength": 1 },
+    "client": { "type": "string" },
+    "use": { "type": "string", "description": "brand / campaign / where it runs" },
+    "status": { "enum": ["draft", "active", "archived"] },
+    "subject_type": { "enum": ["human", "animal", "stylised"], "default": "human" },
+    "identity": {
+      "type": "object",
+      "properties": {
+        "age": { "type": ["integer", "null"], "description": "House cast rule: 25–35 or 40–50. Never under 25 for a human avatar." },
+        "gender": { "type": "string" },
+        "heritage": { "type": "string" },
+        "look": { "type": "string" },
+        "body": {
+          "type": "object",
+          "properties": {
+            "height": { "type": "string", "description": "format 5'6\" (66 inches)" },
+            "build": { "type": "string", "description": "slim · athletic · average · curvy · plus · broad" },
+            "weight": { "type": "string" }
+          }
+        },
+        "face": { "type": "string" },
+        "eyes": { "type": "string" },
+        "brows": { "type": "string" },
+        "hair": {
+          "type": "object",
+          "properties": {
+            "color": { "type": "string" }, "texture": { "type": "string" },
+            "length": { "type": "string" }, "style": { "type": "string" }
+          }
+        },
+        "skin": {
+          "type": "object",
+          "properties": {
+            "tone": { "type": "string" }, "undertone": { "type": "string" },
+            "marks": { "type": "array", "items": { "type": "string" } },
+            "imperfections": { "type": "array", "items": { "type": "string" }, "description": "2–3 real ones" }
+          }
+        },
+        "signature_detail": { "type": "string" },
+        "makeup": { "type": "string" },
+        "hands_nails": { "type": "string" },
+        "personality": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "wardrobe": {
+      "type": "object",
+      "properties": {
+        "default_look": { "type": "string" },
+        "items": { "type": "array", "items": { "type": "string" } },
+        "anchors": { "type": "array", "items": { "type": "string" }, "description": "2–3 things named in every prompt" }
+      }
+    },
+    "palette": { "type": "array", "items": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }, "maxItems": 8 },
+    "world": {
+      "type": "object",
+      "properties": {
+        "setting": { "type": "string" },
+        "background": { "type": "string" },
+        "light": {
+          "type": "object",
+          "properties": {
+            "source": { "type": "string" }, "direction": { "type": "string" },
+            "kelvin": { "type": ["integer", "null"] }, "fill": { "type": "string" }
+          }
+        },
+        "camera": {
+          "type": "object",
+          "properties": {
+            "body": { "type": "string" }, "lens": { "type": "string" },
+            "aperture": { "type": "string" }, "grain": { "type": "string" }
+          }
+        },
+        "grade": { "type": "string" }
+      }
+    },
+    "voice": {
+      "type": "object",
+      "properties": {
+        "source": { "enum": ["none", "real-read", "tts-preset", "cloned-with-consent"] },
+        "voice_id": { "type": "string" },
+        "consent_file": { "type": "string" }
+      }
+    },
+    "locks": {
+      "type": "object",
+      "properties": {
+        "identity_line": { "type": "string", "description": "pasted at the start of every follow-up prompt" },
+        "realism": { "enum": ["full", "short"] },
+        "negatives": { "type": "array", "items": { "type": "string" }, "description": "only drifts actually seen" }
+      }
+    },
+    "rights": {
+      "type": "object",
+      "required": ["origin"],
+      "properties": {
+        "origin": { "enum": ["original", "real-person-with-consent"] },
+        "consent_file": { "type": "string" },
+        "ai_label": { "type": "boolean", "default": true }
+      },
+      "if": { "properties": { "origin": { "const": "real-person-with-consent" } } },
+      "then": { "required": ["consent_file"], "properties": { "consent_file": { "minLength": 1 } } }
+    },
+    "soul": {
+      "type": "object",
+      "properties": { "id": { "type": ["string", "null"] }, "model": { "type": "string" }, "trained_on": { "type": "array" } }
+    },
+    "assets": {
+      "type": "object",
+      "properties": {
+        "hero": { "type": "string" }, "hero_candidates": { "type": "array", "items": { "type": "string" } },
+        "sheet_3panel": { "type": "string" }, "sheet_5view": { "type": "string" },
+        "board": { "type": "string" }, "prop_sheets": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "properties": {
+        "aspect": { "type": "string" }, "image_model": { "type": "string" }, "video_model": { "type": "string" }
+      }
+    },
+    "history": { "type": "array", "items": { "type": "string" }, "description": "one line per change: date · what · why" },
+    "created": { "type": "string" }, "created_by": { "type": "string" }, "updated": { "type": "string" }
+  }
+}

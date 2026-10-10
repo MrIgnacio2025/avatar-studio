@@ -1,0 +1,862 @@
+<title>Avatar Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: production-office console. Slim masthead with the period and client filters, a tab rail,
+   dense tables and status pills; the condensed display face is kept for figures and headings only. */
+:root{
+  --paper:#EEF2EE; --sheet:#FFFFFF; --sheet-2:#F6F8F5; --ink:#17201B; --muted:#56635B; --rule:#D3DBD5;
+  --yucca:#2C6E4F; --yucca-ink:#FFFFFF; --yucca-soft:#DCEADF; --bloom:#A9670F; --bloom-soft:#F5E6CC;
+  --good:#2E7D4F; --warn:#9A6410; --bad:#B03F2B; --info:#2F5F8A; --bar-2:#A9C7B4;
+  --f-display:"Big Shoulders Display","Arial Narrow","Roboto Condensed",sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,"SF Mono",monospace;
+  --radius:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F1411; --sheet:#161D19; --sheet-2:#1B241F; --ink:#E3E9E4; --muted:#97A49C; --rule:#2B3530;
+  --yucca:#62C08F; --yucca-ink:#0F1411; --yucca-soft:#1D3328; --bloom:#E3A44E; --bloom-soft:#3A2C17;
+  --good:#62C08F; --warn:#E3A44E; --bad:#EA826D; --info:#86B5E0; --bar-2:#2F5A44; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0F1411; --sheet:#161D19; --sheet-2:#1B241F; --ink:#E3E9E4; --muted:#97A49C; --rule:#2B3530;
+  --yucca:#62C08F; --yucca-ink:#0F1411; --yucca-soft:#1D3328; --bloom:#E3A44E; --bloom-soft:#3A2C17;
+  --good:#62C08F; --warn:#E3A44E; --bad:#EA826D; --info:#86B5E0; --bar-2:#2F5A44; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:14px/1.5 var(--f-body);margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:16px;padding-block:14px 48px}
+h1,h2,h3{text-wrap:balance;margin:0}
+h2{font:800 22px/1.1 var(--f-display);letter-spacing:.01em;text-transform:uppercase}
+h3{font-size:14px;font-weight:600}
+.mono{font-family:var(--f-mono);font-size:12.5px}
+.muted{color:var(--muted)}
+.eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+a{color:var(--info)}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+
+/* masthead */
+.mast{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding-block:6px 14px;border-bottom:1px solid var(--rule)}
+.brand{display:flex;gap:10px;align-items:center;min-width:0}
+.brand svg{flex:none}
+.brand b{display:block;font:800 26px/1 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
+.brand span{font-size:12px;color:var(--muted)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.field{display:flex;flex-direction:column;gap:2px}
+.field label{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+select,input[type=date],input[type=text],input[type=number],textarea{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:6px 9px;min-height:34px}
+textarea{width:100%;min-height:90px;resize:vertical}
+.status{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:12.5px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
+.dot.ok{background:var(--good)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+
+/* tabs */
+.tabs{display:flex;gap:2px;overflow-x:auto;margin-top:12px;border-bottom:1px solid var(--rule);scrollbar-width:thin}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:9px 14px;cursor:pointer;white-space:nowrap;color:var(--muted);font-weight:500}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--yucca)}
+.tab .count{font-family:var(--f-mono);font-size:11px;background:var(--bloom-soft);color:var(--bloom);border-radius:9px;padding:0 6px;margin-left:4px}
+section.panel{padding-top:18px;display:grid;gap:18px}
+
+/* buttons */
+.btn{border:1px solid var(--rule);background:var(--sheet);border-radius:8px;padding:7px 13px;cursor:pointer;font-weight:500;min-height:34px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--yucca);color:var(--yucca-ink);border-color:var(--yucca)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--rule);border-radius:var(--radius);background:var(--sheet);overflow:hidden}
+.kpi{padding:12px 16px;border-right:1px solid var(--rule);min-width:0}
+.kpi:last-child{border-right:0}
+.kpi .v{font:800 34px/1.05 var(--f-display);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.kpi .s{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.unit{font:600 15px var(--f-body);color:var(--muted);margin-left:3px}
+
+/* blocks */
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
+@media (max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.block{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--radius);padding:14px 16px;min-width:0}
+.block-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:middle}
+th{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td .mono{white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover{background:var(--sheet-2)}
+.neg{color:var(--bad)}.pos{color:var(--good)}
+
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:20px;background:var(--sheet-2);border:1px solid var(--rule);white-space:nowrap}
+.pill.brief{background:var(--sheet-2)}
+.pill.production{background:var(--yucca-soft);border-color:transparent;color:var(--yucca)}
+.pill.review{background:var(--bloom-soft);border-color:transparent;color:var(--bloom)}
+.pill.approved,.pill.delivered{background:var(--yucca);color:var(--yucca-ink);border-color:transparent}
+.pill.keep{color:var(--good)}.pill.drop,.pill.error{color:var(--bad)}.pill.fix{color:var(--warn)}
+.meter{height:6px;border-radius:4px;background:var(--sheet-2);border:1px solid var(--rule);overflow:hidden;min-width:70px}
+.meter i{display:block;height:100%;background:var(--yucca)}
+.meter.warn i{background:var(--warn)}.meter.over i{background:var(--bad)}
+
+.alerts{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.alerts li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:var(--sheet-2);border-left:3px solid var(--muted);font-size:13px}
+.alerts li.bad{border-left-color:var(--bad)}.alerts li.warn{border-left-color:var(--warn)}.alerts li.info{border-left-color:var(--info)}
+.alerts li.ok{border-left-color:var(--good)}
+
+/* board */
+.board{display:grid;grid-template-columns:repeat(5,minmax(210px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
+.col{background:var(--sheet-2);border:1px solid var(--rule);border-radius:var(--radius);padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.col h3{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:9px;padding:10px;display:grid;gap:6px;cursor:pointer;text-align:left}
+.card:hover{border-color:var(--yucca)}
+.card[aria-pressed=true]{outline:2px solid var(--yucca)}
+.card .id{font-family:var(--f-mono);font-size:11.5px;color:var(--muted)}
+.card .name{font-weight:600;line-height:1.3}
+.card .row{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.due.soon{color:var(--warn);font-weight:600}.due.late{color:var(--bad);font-weight:600}
+.empty-col{font-size:12px;color:var(--muted);padding:6px 2px}
+
+/* forms */
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.form .wide{grid-column:1/-1}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}
+.item{display:flex;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
+.item input[type=number]{width:62px;min-height:30px;padding:3px 6px}
+.item span{flex:1;font-size:13px;min-width:0}
+.item small{display:block;color:var(--muted);font-size:11.5px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{display:flex;gap:6px;align-items:center;border:1px solid var(--rule);border-radius:8px;padding:6px 10px;cursor:pointer;background:var(--sheet)}
+.seg input{accent-color:var(--yucca)}
+pre.preview{white-space:pre-wrap;word-break:break-word;background:var(--sheet-2);border:1px solid var(--rule);border-radius:8px;padding:12px;font:12.5px/1.55 var(--f-mono);margin:0;max-height:420px;overflow:auto}
+.note{font-size:12.5px;color:var(--muted)}
+.toast{font-size:13px;padding:8px 10px;border-radius:8px;background:var(--yucca-soft);color:var(--ink)}
+.toast.bad{background:var(--bloom-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--rule);background:var(--sheet);border-radius:20px;padding:5px 11px;cursor:pointer;font-size:12.5px}
+.chip:hover{border-color:var(--yucca)}
+.answer{white-space:pre-wrap;background:var(--sheet-2);border:1px solid var(--rule);border-radius:8px;padding:12px;min-height:60px}
+.list{margin:0;padding-left:18px}
+.list li{margin:2px 0}
+.chart svg{display:block;width:100%;height:auto}
+.chart text{fill:var(--muted);font:11px var(--f-mono)}
+.chart .bar{fill:var(--yucca)}
+.chart .bar.alt{fill:var(--bar-2)}
+.chart .grid{stroke:var(--rule)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--yucca)}
+.legend i.alt{background:var(--bar-2)}
+.blank{display:grid;gap:12px;justify-items:start;padding:28px;background:var(--sheet);border:1px dashed var(--rule);border-radius:var(--radius)}
+.blank p{margin:0;max-width:62ch}
+.detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere}
+@media (prefers-reduced-motion: no-preference){.btn,.card,.chip{transition:border-color .15s,filter .15s}}
+@media print{.tabs,.filters,.btnrow,.status button{display:none!important}body{background:#fff}.block{break-inside:avoid}}
+</style>
+
+<div class="wrap">
+  <header class="mast">
+    <div class="brand">
+      <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="9" fill="var(--yucca)"/><path d="M19 31 L19 17 M19 23 L11 9 M19 21 L27 8 M19 26 L8 18 M19 25 L30 17" stroke="var(--yucca-ink)" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
+      <div><b>Avatar Studio</b><span>production console</span></div>
+    </div>
+    <div class="filters">
+      <div class="field"><label for="f-period">Period</label>
+        <select id="f-period">
+          <option value="month">This month</option><option value="last-month">Last month</option>
+          <option value="30d">Last 30 days</option><option value="quarter">This quarter</option>
+          <option value="year">This year</option><option value="all">All time</option><option value="custom">Custom dates</option>
+        </select></div>
+      <div class="field" id="w-from" hidden><label for="f-from">From</label><input type="date" id="f-from"></div>
+      <div class="field" id="w-to" hidden><label for="f-to">To</label><input type="date" id="f-to"></div>
+      <div class="field"><label for="f-client">Client</label><select id="f-client"><option value="all">All clients</option></select></div>
+    </div>
+  </header>
+  <div class="status" id="status"><span class="dot"></span><span>Loading the studio data…</span></div>
+
+  <nav class="tabs" role="tablist" aria-label="Console sections">
+    <button class="tab" role="tab" data-tab="overview" aria-selected="true" id="t-overview">Overview</button>
+    <button class="tab" role="tab" data-tab="projects" aria-selected="false" id="t-projects">Projects</button>
+    <button class="tab" role="tab" data-tab="request" aria-selected="false" id="t-request">New request</button>
+    <button class="tab" role="tab" data-tab="teach" aria-selected="false" id="t-teach">Teach</button>
+    <button class="tab" role="tab" data-tab="ask" aria-selected="false" id="t-ask">Ask</button>
+    <button class="tab" role="tab" data-tab="report" aria-selected="false" id="t-report">Costs report</button>
+  </nav>
+
+  <section class="panel" id="p-overview" role="tabpanel" aria-labelledby="t-overview"></section>
+  <section class="panel" id="p-projects" role="tabpanel" aria-labelledby="t-projects" hidden></section>
+  <section class="panel" id="p-request" role="tabpanel" aria-labelledby="t-request" hidden></section>
+  <section class="panel" id="p-teach" role="tabpanel" aria-labelledby="t-teach" hidden></section>
+  <section class="panel" id="p-ask" role="tabpanel" aria-labelledby="t-ask" hidden></section>
+  <section class="panel" id="p-report" role="tabpanel" aria-labelledby="t-report" hidden></section>
+</div>
+
+<script>
+const EMBEDDED = /*__CONSOLE_DATA__*/null;
+const DATA_FILE = "avatar-studio-console.json";
+const FOLDERS = { inbox: "Inbox (drop files here)", requests: "Requests (from the console)" };
+const STATUSES = ["brief", "production", "review", "approved", "delivered"];
+const OPEN = ["brief", "production", "review", "approved"];
+const hasClaude = !!(window.claude && typeof window.claude.use === "function");
+const S = { data: null, source: "", stamp: "", tab: "overview", selected: null, drive: "idle", driveMsg: "",
+            caps: { mcp: null, sample: null, downloads: null } };
+
+/* ---------- helpers ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+const has = v => v !== null && v !== undefined && v !== "";
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const day = s => String(s || "").slice(0, 10);
+const cur = () => (S.data && S.data.settings && S.data.settings.currency) || "EUR";
+const fmt = (v, d = 1) => !has(v) || isNaN(v) ? "—" : Number(v).toLocaleString("en-GB", { maximumFractionDigits: d });
+const money = v => !has(v) || isNaN(v) ? "—" : new Intl.NumberFormat("es-ES", { style: "currency", currency: cur(), maximumFractionDigits: 2 }).format(v);
+const pct = v => !has(v) ? "—" : `${Math.round(v)} %`;
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+function payloadOf(r) {
+  let p = r && (r.payload !== undefined ? r.payload : null);
+  if (p == null && r && Array.isArray(r.content) && r.content[0] && r.content[0].text) p = r.content[0].text;
+  if (typeof p === "string") { try { p = JSON.parse(p); } catch (e) {} }
+  return p;
+}
+function b64text(b64) {
+  const bin = atob(b64.replace(/\s/g, ""));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  let t = new TextDecoder("utf-8").decode(bytes);
+  return t.charCodeAt(0) === 0xFEFF ? t.slice(1) : t;
+}
+
+/* ---------- period + filters ---------- */
+function range() {
+  const p = $("#f-period").value, t = new Date(), y = t.getFullYear(), m = t.getMonth();
+  if (p === "last-month") return [iso(new Date(y, m - 1, 1)), iso(new Date(y, m, 0)), "last month"];
+  if (p === "30d") { const a = new Date(t); a.setDate(a.getDate() - 29); return [iso(a), iso(t), "last 30 days"]; }
+  if (p === "quarter") return [iso(new Date(y, Math.floor(m / 3) * 3, 1)), iso(t), "this quarter"];
+  if (p === "year") return [iso(new Date(y, 0, 1)), iso(t), "this year"];
+  if (p === "all") return ["0000-00-00", "9999-12-31", "all time"];
+  if (p === "custom") { const a = $("#f-from").value || "0000-00-00", b = $("#f-to").value || iso(t); return [a, b, `${a} → ${b}`]; }
+  return [iso(new Date(y, m, 1)), iso(t), "this month"];
+}
+const projById = () => Object.fromEntries((S.data.projects || []).map(p => [String(p.id).toUpperCase(), p]));
+function clientOf(row) {
+  const pj = projById()[String(row.project || "").toUpperCase()];
+  if (pj) return pj.client;
+  const c = String(row.client || "").toLowerCase();
+  const hit = (S.data.clients || []).find(x => c && (c === x.id || c === String(x.name).toLowerCase() || c === String(x.code).toLowerCase()
+               || (x.brands || []).some(b => String(b).toLowerCase() === c)));
+  return hit ? hit.id : (c || "-");
+}
+function clientName(id) { const c = (S.data.clients || []).find(x => x.id === id); return c ? c.name : (id === "-" ? "No client" : id); }
+function filtered() {
+  const [a, b] = range(), cl = $("#f-client").value;
+  const ok = (r, d) => d >= a && d <= b && (cl === "all" || clientOf(r) === cl);
+  return { runs: (S.data.runs || []).filter(r => ok(r, day(r.date))), time: (S.data.time || []).filter(t => ok(t, day(t.date))) };
+}
+
+/* ---------- money maths (same rules as studio.py) ---------- */
+function metrics(runs, time) {
+  const st = S.data.settings || {}, cv = st.credit_value, hr = st.hourly_rate;
+  const credits = runs.reduce((s, r) => s + num(r.credits), 0);
+  const graded = runs.filter(r => ["keep", "fix", "drop"].includes(r.verdict));
+  const keeps = graded.filter(r => r.verdict === "keep");
+  const waste = runs.filter(r => r.verdict === "drop" || r.rating === "down").reduce((s, r) => s + num(r.credits), 0);
+  const priced = has(cv) || runs.some(r => has(r.credit_value));
+  const eurC = priced ? runs.reduce((s, r) => s + num(r.credits) * num(has(r.credit_value) ? r.credit_value : cv), 0) : null;
+  const minutes = time.reduce((s, t) => s + num(t.minutes), 0);
+  const eurT = has(hr) ? minutes / 60 * num(hr) : null;
+  const parts = [eurC, eurT].filter(x => x !== null);
+  const cost = parts.length ? parts.reduce((a, b) => a + b, 0) : null;
+  return { runs: runs.length, outputs: runs.reduce((s, r) => s + (r.files || []).length, 0), graded: graded.length,
+           keeps: keeps.length, keep_rate: graded.length ? 100 * keeps.length / graded.length : null, credits, waste,
+           waste_pct: credits ? 100 * waste / credits : null, eurC, hours: minutes / 60, eurT, cost,
+           per_keep: cost !== null && keeps.length ? cost / keeps.length : null,
+           cr_per_keep: keeps.length ? credits / keeps.length : null };
+}
+function groupBy(runs, time, keyR, keyT) {
+  const keys = [...new Set([...runs.map(keyR), ...time.map(keyT)])].sort();
+  return keys.map(k => ({ key: k, ...metrics(runs.filter(r => keyR(r) === k), time.filter(t => keyT(t) === k)) }));
+}
+
+/* ---------- data loading ---------- */
+function setData(d, source, stamp) {
+  if (!d || typeof d !== "object" || !Array.isArray(d.runs)) throw new Error("This file is not Avatar Studio console data.");
+  S.data = d; S.source = source; S.stamp = stamp || d.generated || "";
+  const sel = $("#f-client"), keep = sel.value;
+  sel.innerHTML = '<option value="all">All clients</option>' + (d.clients || []).map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+  sel.value = [...sel.options].some(o => o.value === keep) ? keep : "all";
+  renderAll();
+}
+async function loadDrive(refresh) {
+  const mcp = S.caps.mcp;
+  if (!mcp) { S.drive = "unavailable"; renderStatus(); return; }
+  S.drive = "loading"; renderStatus();
+  const opt = refresh ? { cache: { refresh: true } } : undefined;
+  try {
+    const found = payloadOf(await mcp.callTool("Google Drive", "search_files",
+      { query: `title = '${DATA_FILE}'`, pageSize: 10, excludeContentSnippets: true }, opt)) || {};
+    const files = (found.files || []).sort((a, b) => String(b.modifiedTime || "").localeCompare(String(a.modifiedTime || "")));
+    if (!files.length) { S.drive = "nofile"; renderStatus(); if (!S.data) renderAll(); return; }
+    const got = payloadOf(await mcp.callTool("Google Drive", "download_file_content", { fileId: files[0].id }, opt)) || {};
+    const b64 = got.content || got.base64Content;
+    if (!b64) throw { code: "tool_error", message: "Drive returned no file content." };
+    setData(JSON.parse(b64text(b64)), "drive", files[0].modifiedTime);
+    S.drive = "ok";
+  } catch (e) {
+    S.drive = (e && e.code) || "error"; S.driveMsg = (e && e.message) || String(e);
+    if (!S.data) renderAll();
+  }
+  renderStatus();
+}
+function driveHelp(code) {
+  return ({
+    server_not_connected: "Google Drive isn't connected to your Claude account. Add it in claude.ai › Settings › Connectors, then press Refresh.",
+    needs_reauth: "Google Drive needs to be reconnected: claude.ai › Settings › Connectors › Google Drive.",
+    selection_required: "You have more than one Google Drive connector. Choose one when Claude asks, then press Refresh.",
+    not_in_manifest: "Google Drive isn't allowed for this page. Allow it from the page's permissions, then press Refresh.",
+    approval_required: "Claude needs your OK to read Google Drive for this page. Press Refresh and allow it.",
+    consent_required: "Claude needs your OK to read Google Drive for this page. Press Refresh and allow it.",
+    blocked_by_policy: "Your organization blocks Google Drive for this page.",
+    nofile: `No "${DATA_FILE}" was found in your Drive. In the Claude app, say "refresh the Avatar Studio console".`,
+    unavailable: "This view can't reach Google Drive. Open the console from the team folder, or load the data file below."
+  })[code] || `Drive didn't answer (${S.driveMsg || code}). Press Refresh to try again.`;
+}
+
+/* ---------- status line ---------- */
+function renderStatus() {
+  const el = $("#status");
+  let dot = "", text = "";
+  if (S.drive === "loading") { dot = ""; text = "Reading the latest data from Google Drive…"; }
+  else if (S.data) {
+    const when = S.stamp ? new Date(S.stamp).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+    const src = S.source === "drive" ? "Live from Google Drive" : S.source === "file" ? "From the file you loaded" : "Offline copy in the team folder";
+    dot = "ok"; text = `${src} · updated ${esc(when)}${S.data.generated_by ? " by " + esc(S.data.generated_by) : ""}`;
+    if (S.drive !== "idle" && S.drive !== "ok" && S.drive !== "unavailable") { dot = "warn"; text += ` · Drive: ${esc(driveHelp(S.drive))}`; }
+  } else if (S.drive !== "idle") { dot = "bad"; text = esc(driveHelp(S.drive)); }
+  else text = "Waiting for data…";
+  const refresh = S.caps.mcp ? '<button class="btn" id="b-refresh" type="button">Refresh</button>' : "";
+  el.innerHTML = `<span class="dot ${dot}"></span><span>${text}</span>${refresh}`;
+}
+
+/* ---------- overview ---------- */
+function alertsList() {
+  const d = S.data, st = d.settings || {}, warn = num(st.budget_warn_pct || 80), today = iso(new Date());
+  const soon = new Date(); soon.setDate(soon.getDate() + 7); const soonIso = iso(soon);
+  const later = new Date(); later.setDate(later.getDate() + 30); const laterIso = iso(later);
+  const cl = $("#f-client").value, out = [];
+  for (const p of d.projects || []) {
+    if (cl !== "all" && p.client !== cl) continue;
+    const t = p.totals || {};
+    if (OPEN.includes(p.status) && has(t.budget_pct) && t.budget_pct >= warn)
+      out.push([t.budget_pct >= 100 ? "bad" : "warn", `<b class="mono">${esc(p.id)}</b> has used ${fmt(t.budget_pct, 0)} % of its ${fmt(p.budget_credits, 0)} credit budget.`]);
+    if (OPEN.includes(p.status) && p.due && p.due < today) out.push(["bad", `<b class="mono">${esc(p.id)}</b> ${esc(p.name)} was due ${esc(p.due)} and is still in ${esc(p.status)}.`]);
+    else if (OPEN.includes(p.status) && p.due && p.due <= soonIso) out.push(["warn", `<b class="mono">${esc(p.id)}</b> ${esc(p.name)} is due ${esc(p.due)}.`]);
+    const r = p.rights || {};
+    if (r.until && r.until <= laterIso) out.push([r.until < today ? "bad" : "warn", `Usage rights of <b class="mono">${esc(p.id)}</b> end ${esc(r.until)}.`]);
+    if (has(t.margin) && t.margin < 0) out.push(["bad", `<b class="mono">${esc(p.id)}</b> costs more than its fee so far (${money(t.margin)}).`]);
+  }
+  if ((d.requests || []).length) out.push(["info", `${d.requests.length} request(s) waiting in the console queue. In Claude: "process the console requests".`]);
+  if (!has(st.credit_value)) out.push(["info", 'Credits are not converted to money yet. In Claude: "our Higgsfield plan costs X € a year for Y credits".']);
+  if (!has(st.hourly_rate)) out.push(["info", 'Hours are not converted to money yet. In Claude: "our internal hourly cost is X €".']);
+  return out;
+}
+function chartSVG(rows, field, label) {
+  const W = 640, H = 190, L = 44, B = 26, T = 14, max = Math.max(...rows.map(r => num(r[field])), 0);
+  if (!rows.length || !max) return `<p class="note">No ${esc(label)} in this period yet.</p>`;
+  const step = niceStep(max), top = Math.ceil(max / step) * step, bw = (W - L - 8) / rows.length;
+  const y = v => T + (H - T - B) * (1 - v / top);
+  let g = "";
+  for (let v = 0; v <= top + 1e-9; v += step) g += `<line class="grid" x1="${L}" x2="${W - 4}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v, step < 1 ? 1 : 0)}</text>`;
+  const every = Math.ceil(rows.length / 10);
+  rows.forEach((r, i) => {
+    const v = num(r[field]), x = L + i * bw + bw * 0.15, w = Math.max(bw * 0.7, 1);
+    g += `<rect class="bar" x="${x}" y="${y(v)}" width="${w}" height="${Math.max(H - B - y(v), 0)}"><title>${esc(r.key)}: ${fmt(v, 2)} ${esc(label)}</title></rect>`;
+    if (i % every === 0) g += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle">${esc(r.short || r.key.slice(5))}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)} per ${rows.length > 62 ? "month" : "day"}">${g}</svg>`;
+}
+function niceStep(max) { const raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+function series(runs, time) {
+  const [a, b] = range();
+  let start = a === "0000-00-00" ? (runs.map(r => day(r.date)).concat(time.map(t => day(t.date))).sort()[0] || iso(new Date())) : a;
+  const end = b === "9999-12-31" ? iso(new Date()) : b;
+  const days = Math.round((new Date(end) - new Date(start)) / 864e5) + 1;
+  const monthly = days > 62, keys = [];
+  const d = new Date(start + "T12:00:00");
+  while (iso(d) <= end) { const k = monthly ? iso(d).slice(0, 7) : iso(d); if (!keys.includes(k)) keys.push(k); d.setDate(d.getDate() + 1); }
+  return keys.map(k => {
+    const m = metrics(runs.filter(r => day(r.date).startsWith(k)), time.filter(t => day(t.date).startsWith(k)));
+    return { key: k, short: monthly ? k.slice(2) : k.slice(8), credits: m.credits, cost: m.cost, hours: m.hours };
+  });
+}
+function budgetMeter(p) {
+  const t = p.totals || {};
+  if (!has(t.budget_pct)) return '<span class="muted">—</span>';
+  const v = Math.min(t.budget_pct, 100), cls = t.budget_pct >= 100 ? "over" : t.budget_pct >= num((S.data.settings || {}).budget_warn_pct || 80) ? "warn" : "";
+  return `<div class="meter ${cls}" title="${fmt(t.budget_pct, 0)} % of ${fmt(p.budget_credits, 0)} cr"><i style="width:${v}%"></i></div>`;
+}
+function renderOverview() {
+  const el = $("#p-overview");
+  if (!S.data) { el.innerHTML = blankState(); return; }
+  const { runs, time } = filtered(), m = metrics(runs, time), [, , label] = range();
+  const projs = projById();
+  const byP = groupBy(runs, time, r => String(r.project || "(no project)").toUpperCase(), t => String(t.project || "(no project)").toUpperCase());
+  const byU = groupBy(runs, time, r => r.user || "-", t => t.user || "-");
+  const models = [...new Set(runs.map(r => r.model || "-"))].map(k => ({ key: k, ...metrics(runs.filter(r => (r.model || "-") === k), []) }))
+                  .sort((a, b) => b.credits - a.credits);
+  const s = series(runs, time), useMoney = s.some(x => has(x.cost) && x.cost > 0);
+  const alerts = alertsList();
+  el.innerHTML = `
+  <div class="kpis">
+    ${kpi("Credits", fmt(m.credits, 1), "cr", has(m.eurC) ? money(m.eurC) : "not priced yet")}
+    ${kpi("Hours", fmt(m.hours, 1), "h", has(m.eurT) ? money(m.eurT) : "rate not set")}
+    ${kpi("Total cost", has(m.cost) ? money(m.cost) : "—", "", label)}
+    ${kpi("Outputs", fmt(m.outputs, 0), "", `${m.keeps} kept of ${m.graded} graded`)}
+    ${kpi("Keep rate", has(m.keep_rate) ? fmt(m.keep_rate, 0) : "—", has(m.keep_rate) ? "%" : "", has(m.cr_per_keep) ? `${fmt(m.cr_per_keep, 2)} cr per keeper` : "grade results to see it")}
+    ${kpi("Waste", has(m.waste_pct) ? fmt(m.waste_pct, 0) : "—", has(m.waste_pct) ? "%" : "", `${fmt(m.waste, 1)} cr on dropped takes`)}
+  </div>
+  <div class="grid2">
+    <div class="block">
+      <div class="block-head"><h2>Projects</h2><span class="note">${esc(label)} · click a row for detail</span></div>
+      <div class="scroll"><table><thead><tr><th>Project</th><th>Status</th><th class="n">Credits</th><th class="n">Hours</th><th class="n">Period cost</th><th>Budget</th><th class="n">Margin to date</th></tr></thead><tbody>
+      ${byP.map(r => { const p = projs[r.key]; const mg = p && p.totals ? p.totals.margin : null;
+        return `<tr class="${p ? "click" : ""}" data-project="${esc(p ? p.id : "")}"><td><span class="mono">${esc(r.key)}</span><br><span class="muted">${esc(p ? p.name + " · " + (p.client_name || clientName(p.client)) : "runs without a project")}</span></td>
+        <td>${p ? `<span class="pill ${esc(p.status)}">${esc(p.status)}</span>` : ""}</td><td class="n">${fmt(r.credits, 1)}</td><td class="n">${fmt(r.hours, 1)}</td>
+        <td class="n">${money(r.cost)}</td><td>${p ? budgetMeter(p) : ""}</td><td class="n ${has(mg) && mg < 0 ? "neg" : ""}">${money(mg)}</td></tr>`; }).join("")
+        || `<tr><td colspan="7" class="muted">Nothing produced in this period.</td></tr>`}
+      </tbody></table></div>
+    </div>
+    <div class="block">
+      <div class="block-head"><h2>Needs attention</h2></div>
+      <ul class="alerts">${alerts.map(([c, t]) => `<li class="${c}">${t}</li>`).join("") || '<li class="ok">Nothing needs attention.</li>'}</ul>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="block chart">
+      <div class="block-head"><h2>${useMoney ? "Cost" : "Credits"} per ${s.length && s[0].key.length === 7 ? "month" : "day"}</h2><span class="note">${useMoney ? "credits × € per credit + hours × hourly rate" : "set the € per credit to see money"}</span></div>
+      ${chartSVG(s, useMoney ? "cost" : "credits", useMoney ? cur() : "cr")}
+    </div>
+    <div class="block">
+      <div class="block-head"><h2>People</h2></div>
+      <div class="scroll"><table><thead><tr><th>Person</th><th class="n">Runs</th><th class="n">Credits</th><th class="n">Hours</th><th class="n">Cost</th></tr></thead><tbody>
+      ${byU.map(r => `<tr><td>${esc(r.key)}</td><td class="n">${r.runs}</td><td class="n">${fmt(r.credits, 1)}</td><td class="n">${fmt(r.hours, 1)}</td><td class="n">${money(r.cost)}</td></tr>`).join("") || '<tr><td colspan="5" class="muted">No activity.</td></tr>'}
+      </tbody></table></div>
+      <div class="block-head" style="margin-top:14px"><h2>Models</h2><span class="note">what our credits buy</span></div>
+      <div class="scroll"><table><thead><tr><th>Model</th><th class="n">Runs</th><th class="n">Credits</th><th class="n">Kept</th><th class="n">cr / keeper</th></tr></thead><tbody>
+      ${models.map(r => `<tr><td class="mono">${esc(r.key)}</td><td class="n">${r.runs}</td><td class="n">${fmt(r.credits, 2)}</td><td class="n">${r.keeps}/${r.graded}</td><td class="n">${fmt(r.cr_per_keep, 2)}</td></tr>`).join("") || '<tr><td colspan="5" class="muted">No runs.</td></tr>'}
+      </tbody></table></div>
+    </div>
+  </div>
+  <div class="block">
+    <div class="block-head"><h2>Avatars</h2><span class="note">${(S.data.recipes || {}).proven || 0} proven recipes · ${(S.data.recipes || {}).tested || 0} tested</span></div>
+    <div class="scroll"><table><thead><tr><th>Avatar</th><th>Client</th><th>Profile</th><th class="n">Images</th><th class="n">Videos</th><th class="n">Kept</th><th>Last run</th></tr></thead><tbody>
+    ${(S.data.avatars || []).filter(a => $("#f-client").value === "all" || clientOf({ client: a.client }) === $("#f-client").value).map(a => `<tr><td><b>${esc(a.name)}</b> <span class="mono muted">${esc(a.avatar_id)}</span></td><td>${esc(a.client)}</td><td class="muted">${esc([a.age, a.gender, a.heritage].filter(Boolean).join(", "))}</td><td class="n">${esc(a.images)}</td><td class="n">${esc(a.videos)}</td><td class="n">${esc(a.keep_rate || "—")}</td><td class="mono">${esc(day(a.last_run))}</td></tr>`).join("") || '<tr><td colspan="7" class="muted">No avatars yet.</td></tr>'}
+    </tbody></table></div>
+  </div>`;
+}
+const kpi = (label, v, unit, sub) => `<div class="kpi"><div class="eyebrow">${esc(label)}</div><div class="v">${v}${unit ? `<span class="unit">${esc(unit)}</span>` : ""}</div><div class="s">${esc(sub || "")}</div></div>`;
+
+function blankState() {
+  const fix = S.drive !== "idle" && S.drive !== "loading" ? `<p>${esc(driveHelp(S.drive))}</p>` : "";
+  return `<div class="blank"><h2>No studio data yet</h2>
+    <p>The console shows projects, credits, hours and costs from the team folder. It reads the file <span class="mono">${DATA_FILE}</span> that Avatar Studio writes after every job.</p>${fix}
+    <p class="note">You can also open it by hand: choose the file in <span class="mono">Outputs › _console</span> of the team folder.</p>
+    <div class="btnrow">${S.caps.mcp ? '<button class="btn primary" type="button" id="b-refresh2">Read from Google Drive</button>' : ""}
+    <label class="btn" for="f-file">Load the data file…</label><input type="file" id="f-file" accept=".json,application/json" hidden></div></div>`;
+}
+
+/* ---------- projects ---------- */
+function renderProjects() {
+  const el = $("#p-projects");
+  if (!S.data) { el.innerHTML = blankState(); return; }
+  const cl = $("#f-client").value, today = iso(new Date()), soon = new Date(); soon.setDate(soon.getDate() + 7);
+  const ps = (S.data.projects || []).filter(p => cl === "all" || p.client === cl);
+  const showClosed = store.get("as-closed") === "1";
+  const cols = STATUSES.map(st => {
+    const cards = ps.filter(p => p.status === st).map(p => {
+      const t = p.totals || {}, dueCls = p.due && OPEN.includes(p.status) ? (p.due < today ? "late" : p.due <= iso(soon) ? "soon" : "") : "";
+      const prog = has(t.deliverables_total) ? `${t.deliverables_done}/${t.deliverables_total} deliverables` : "no deliverables listed";
+      return `<button class="card" type="button" data-project="${esc(p.id)}" aria-pressed="${S.selected === p.id}">
+        <span class="id">${esc(p.id)} · ${esc(p.client_name || clientName(p.client))}</span><span class="name">${esc(p.name)}</span>
+        <span class="row"><span>${esc(prog)}</span><span class="due ${dueCls}">${p.due ? "due " + esc(p.due.slice(5)) : ""}</span></span>
+        ${budgetMeter(p)}
+        <span class="row"><span>${fmt(t.credits, 1)} cr · ${fmt(t.hours, 1)} h</span><span>${money(t.cost)}</span></span></button>`;
+    }).join("");
+    return `<div class="col"><h3><span>${st}</span><span class="mono">${ps.filter(p => p.status === st).length}</span></h3>${cards || '<div class="empty-col">—</div>'}</div>`;
+  }).join("");
+  const closed = ps.filter(p => !STATUSES.includes(p.status));
+  const sel = (S.data.projects || []).find(p => p.id === S.selected);
+  el.innerHTML = `<div class="block-head"><h2>Projects board</h2><span class="note">Status changes happen in Claude ("move NOVA-001 to review") so the history stays complete.</span></div>
+    <div class="board">${cols}</div>
+    ${closed.length ? `<details ${showClosed ? "open" : ""} id="closed"><summary class="note">Closed, on hold or cancelled (${closed.length})</summary><div class="scroll"><table><tbody>${closed.map(p => `<tr class="click" data-project="${esc(p.id)}"><td class="mono">${esc(p.id)}</td><td>${esc(p.name)}</td><td><span class="pill">${esc(p.status)}</span></td><td class="n">${money((p.totals || {}).cost)}</td></tr>`).join("")}</tbody></table></div></details>` : ""}
+    ${sel ? projectDetail(sel) : '<p class="note">Choose a project to see its deliverables, history, runs and time.</p>'}`;
+}
+function projectDetail(p) {
+  const t = p.totals || {}, runs = (S.data.runs || []).filter(r => String(r.project || "").toUpperCase() === p.id.toUpperCase()).slice(-12).reverse();
+  const time = (S.data.time || []).filter(x => String(x.project || "").toUpperCase() === p.id.toUpperCase()).slice(-8).reverse();
+  const r = p.rights || {};
+  return `<div class="block" id="detail"><div class="block-head"><h2>${esc(p.id)} · ${esc(p.name)}</h2><span class="pill ${esc(p.status)}">${esc(p.status)}</span></div>
+  <div class="detail">
+    <dl class="kv"><dt>Client</dt><dd>${esc(p.client_name || clientName(p.client))}</dd><dt>Type</dt><dd>${esc(p.type)}</dd><dt>Owner</dt><dd>${esc(p.owner)}</dd>
+      <dt>Due</dt><dd>${esc(p.due || "—")}</dd><dt>Quality</dt><dd>${esc(p.quality || "asked per job")}</dd><dt>Fee</dt><dd>${money(p.fee)}${has(p.monthly_fee) ? ` · ${money(p.monthly_fee)}/month` : ""}</dd>
+      <dt>Credits</dt><dd>${fmt(t.credits, 2)} cr${has(p.budget_credits) ? ` of ${fmt(p.budget_credits, 0)}` : ""}</dd><dt>Hours</dt><dd>${fmt(t.hours, 2)} h</dd>
+      <dt>Cost to date</dt><dd>${money(t.cost)}</dd><dt>Margin</dt><dd class="${has(t.margin) && t.margin < 0 ? "neg" : ""}">${money(t.margin)}${has(t.margin_pct) ? ` (${fmt(t.margin_pct, 0)} %)` : ""}</dd>
+      <dt>Revisions</dt><dd>${esc(p.revision_rounds || 0)} client round(s)</dd><dt>Rights</dt><dd>${esc([r.usage, r.territory, r.until && "until " + r.until].filter(Boolean).join(" · ") || "not recorded")}</dd></dl>
+    <div><h3>Deliverables</h3><ul class="list">${(p.deliverables || []).map(d => `<li>${esc(d.done || 0)}/${esc(d.qty)} · ${esc(d.label)} <span class="mono muted">${esc(d.id)}</span></li>`).join("") || '<li class="muted">None listed.</li>'}</ul>
+      <h3 style="margin-top:10px">History</h3><ul class="list">${(p.history || []).slice(-8).reverse().map(h => `<li><span class="mono muted">${esc(day(h.date))}</span> ${esc(h.event)}${h.note ? ` · <span class="muted">${esc(h.note)}</span>` : ""}</li>`).join("")}</ul></div>
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="scroll"><h3>Latest runs</h3><table><thead><tr><th>Date</th><th>Shot</th><th>Model</th><th>Mode</th><th class="n">cr</th><th>QC</th></tr></thead><tbody>
+      ${runs.map(x => `<tr><td class="mono">${esc(day(x.date))}</td><td>${esc(x.shot || x.shoot)}${x.version > 1 ? ` <span class="mono muted">v${esc(x.version)}</span>` : ""}</td><td class="mono">${esc(x.model)}</td><td>${esc(x.quality || "")}</td><td class="n">${fmt(x.credits, 2)}</td><td>${x.verdict ? `<span class="pill ${esc(x.verdict)}">${esc(x.verdict)}</span>` : ""}${x.rating === "up" ? " 👍" : x.rating === "down" ? " 👎" : ""}</td></tr>`).join("") || '<tr><td colspan="6" class="muted">No runs yet.</td></tr>'}
+    </tbody></table></div>
+    <div class="scroll"><h3>Time</h3><table><thead><tr><th>Date</th><th>Who</th><th class="n">Min</th><th>Note</th></tr></thead><tbody>
+      ${time.map(x => `<tr><td class="mono">${esc(x.date)}</td><td>${esc(x.user)}</td><td class="n">${esc(x.minutes)}</td><td class="muted">${esc(x.note || x.kind)}</td></tr>`).join("") || '<tr><td colspan="4" class="muted">No time tracked yet.</td></tr>'}
+    </tbody></table></div>
+  </div></div>`;
+}
+
+/* ---------- new request ---------- */
+function historyCost(role, mode) {
+  const rs = (S.data.runs || []).filter(r => r.role === role && (!mode || r.quality === mode) && has(r.credits));
+  return rs.length ? { avg: rs.reduce((s, r) => s + num(r.credits), 0) / rs.length, n: rs.length } : null;
+}
+function itemCost(spec, mode) {
+  let total = 0, known = true, n = 0;
+  for (const st of spec.roles || []) {
+    const m = mode === "test" ? "test" : (st.mode || "final");
+    if (mode === "test" && st.mode === "final") continue;
+    const h = historyCost(st.role, m);
+    if (!h) { known = false; continue; }
+    total += h.avg * (st.count || 1); n += h.n;
+  }
+  return { total, known: known && (spec.roles || []).length > 0, n };
+}
+function renderRequest() {
+  const el = $("#p-request");
+  if (!S.data) { el.innerHTML = blankState(); return; }
+  const d = S.data, items = (d.ratecard || {}).items || {};
+  const clients = d.clients && d.clients.length ? d.clients : (d.brands || []).map(b => ({ id: String(b.name).toLowerCase(), name: b.name, code: b.name }));
+  el.innerHTML = `<div class="block-head"><h2>New request</h2><span class="note">Fill it in, then copy it into Claude or send it to the studio queue. Claude shows a plan and the credit quote before spending anything.</span></div>
+  <form class="form block" id="req" autocomplete="off">
+    <div class="field"><label for="r-client">Client</label><select id="r-client">${clients.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</select></div>
+    <div class="field"><label for="r-project">Project</label><select id="r-project"></select></div>
+    <div class="field" id="w-newp" hidden><label for="r-newp">New project name</label><input type="text" id="r-newp" placeholder="e.g. November launch"></div>
+    <div class="field"><label for="r-avatar">Avatar</label><select id="r-avatar"></select></div>
+    <div class="field"><label for="r-due">Due date</label><input type="date" id="r-due"></div>
+    <div class="field"><label for="r-from">Your name</label><input type="text" id="r-from" value="${esc(store.get("as-name") || "")}" placeholder="Alex"></div>
+    <div class="wide"><div class="eyebrow" style="margin-bottom:6px">Quality</div><div class="seg">
+      <label><input type="radio" name="r-q" value="test-then-final" checked> 🧪→⭐ Test first, then Final on the picks</label>
+      <label><input type="radio" name="r-q" value="test"> 🧪 Test only (cheap)</label>
+      <label><input type="radio" name="r-q" value="final"> ⭐ Final directly (best models)</label></div></div>
+    <div class="wide"><div class="block-head" style="margin:0 0 6px"><span class="eyebrow">What to make</span>
+      <span class="chips">${(d.packs || []).map(p => `<button class="chip" type="button" data-pack="${esc(p.id)}" title="${esc(p.for || "")}">${esc(p.title)}</button>`).join("")}</span></div>
+      <div class="items">${Object.entries(items).map(([k, v]) => `<label class="item" for="q-${esc(k)}"><input type="number" min="0" max="99" value="0" id="q-${esc(k)}" data-item="${esc(k)}"><span>${esc(v.label)}<small id="c-${esc(k)}"></small></span></label>`).join("")}</div></div>
+    <div class="wide field"><label for="r-brief">Brief in your own words</label><textarea id="r-brief" placeholder="Who, where, mood, product, copy language, anything the client said…"></textarea></div>
+    <div class="wide field"><label for="r-refs">Reference links (one per line: Instagram, TikTok, YouTube, Pinterest, Figma)</label><textarea id="r-refs" style="min-height:60px"></textarea></div>
+  </form>
+  <div class="grid2">
+    <div class="block"><div class="block-head"><h2>Request</h2><span class="note" id="r-est"></span></div><pre class="preview" id="r-preview"></pre></div>
+    <div class="block"><h2 style="margin-bottom:10px">Send it</h2>
+      <div style="display:grid;gap:10px">
+        <button class="btn primary" type="button" id="b-copy">Copy for Claude</button>
+        <p class="note">Paste it in the Claude app (Code tab). Claude answers with the plan, the quality mode and the credit quote.</p>
+        ${S.caps.mcp ? `<button class="btn" type="button" id="b-send">Send to the studio queue</button><p class="note">Saves it in <span class="mono">${esc(FOLDERS.requests)}</span>. Anyone can run the queue later: "process the console requests".</p>` : ""}
+        ${S.caps.sample ? '<button class="btn" type="button" id="b-improve">Improve the brief with Claude</button><p class="note">Rewrites your brief with the brand rules. You can edit the result.</p>' : ""}
+        <div id="r-msg" aria-live="polite"></div>
+      </div></div>
+  </div>`;
+  const lastClient = store.get("as-client");
+  if (lastClient && [...$("#r-client").options].some(o => o.value === lastClient)) $("#r-client").value = lastClient;
+  fillReqSelects();
+  updateRequest();
+}
+function fillReqSelects() {
+  const d = S.data, c = $("#r-client").value;
+  const ps = (d.projects || []).filter(p => p.client === c && OPEN.includes(p.status));
+  $("#r-project").innerHTML = ps.map(p => `<option value="${esc(p.id)}">${esc(p.id)} · ${esc(p.name)}</option>`).join("") + '<option value="__new">New project…</option>';
+  const cl = (d.clients || []).find(x => x.id === c) || { name: c, brands: [] };
+  const names = [cl.name, cl.code, ...(cl.brands || [])].map(x => String(x || "").toLowerCase());
+  const avs = (d.avatars || []).filter(a => names.includes(String(a.client || "").toLowerCase()));
+  $("#r-avatar").innerHTML = avs.map(a => `<option value="${esc(a.avatar_id)}">${esc(a.name)} (${esc(a.avatar_id)})</option>`).join("") + '<option value="__new">Create a new avatar</option><option value="__any">Claude chooses</option>';
+  $("#w-newp").hidden = $("#r-project").value !== "__new";
+}
+function requestText() {
+  const d = S.data, items = (d.ratecard || {}).items || {};
+  const client = (d.clients || []).find(x => x.id === $("#r-client").value) || { name: $("#r-client").value };
+  const pv = $("#r-project").value, proj = (d.projects || []).find(p => p.id === pv);
+  const pText = pv === "__new" ? `new project "${$("#r-newp").value.trim() || "untitled"}"` : proj ? `${proj.id} (${proj.name})` : "none";
+  const av = $("#r-avatar").value, avText = av === "__new" ? "create a new avatar" : av === "__any" ? "Claude chooses" : av;
+  const q = (document.querySelector('input[name="r-q"]:checked') || {}).value || "test-then-final";
+  const qText = { "test-then-final": "test first, then final on the picks", test: "test only (cheap models)", final: "final directly (best models)" }[q];
+  const lines = [...document.querySelectorAll("[data-item]")].filter(i => num(i.value) > 0).map(i => `${num(i.value)} × ${items[i.dataset.item].label}`);
+  const refs = $("#r-refs").value.split(/\s+/).filter(x => /^https?:\/\//.test(x));
+  const due = $("#r-due").value, who = $("#r-from").value.trim(), brief = $("#r-brief").value.trim();
+  const qty = [...document.querySelectorAll("[data-item]")].reduce((s, i) => s + num(i.value), 0);
+  const words = brief.replace(/[\r\n]+/g, " ").split(" ").slice(0, 7).join(" ").replace(/[.,;:]+$/, "");
+  const title = `${client.name} · ${words || (qty ? qty + " deliverables" : "request")}`;
+  const short = l => l.replace(/\s*\([^)]*\)/g, "").replace(/:.*$/, "");
+  const head = [`# REQUEST · ${title}`, "status: new", `from: ${who || "console"}`, `client: ${client.name}`, `project: ${pText}`,
+    `avatar: ${avText}`, `quality: ${q}`, `due: ${due || "not set"}`, "deliverables:", ...(lines.length ? lines.map(l => "- " + l) : ["- (none chosen)"]),
+    "references:", ...(refs.length ? refs.map(r => "- " + r) : ["- none"])];
+  const ask = `For ${client.name}${proj || pv === "__new" ? `, project ${pText}` : ""}: please make ${lines.length ? lines.map(short).join("; ") : "what the brief describes"}. ` +
+    `Avatar: ${avText}. Quality: ${qText}.${due ? ` Due ${due}.` : ""}${refs.length ? ` Study these references first: ${refs.join(" ")}.` : ""}` +
+    `${brief ? `\nBrief: ${brief}` : ""}\nShow me the plan with the credit quote before spending anything.`;
+  return { text: head.join("\n") + "\n---\n" + ask, title, ask };
+}
+function updateRequest() {
+  if (!$("#r-preview")) return;
+  const q = (document.querySelector('input[name="r-q"]:checked') || {}).value || "test-then-final";
+  const items = (S.data.ratecard || {}).items || {};
+  let total = 0, unknown = false, any = false;
+  for (const i of document.querySelectorAll("[data-item]")) {
+    const spec = items[i.dataset.item], c = itemCost(spec, q === "test" ? "test" : "final");
+    const small = $("#c-" + CSS.escape(i.dataset.item));
+    if (small) small.textContent = !(spec.roles || []).length ? "no credits (assembled locally)" : c.known ? `≈ ${fmt(c.total, 1)} cr each, from ${c.n} past runs` : "no history yet: Claude quotes it";
+    if (num(i.value) > 0) { any = true; if ((spec.roles || []).length && !c.known) unknown = true; total += c.total * num(i.value); }
+  }
+  $("#r-est").textContent = !any ? "" : unknown ? `≈ ${fmt(total, 1)} cr known from history + items Claude will quote` : `≈ ${fmt(total, 1)} cr from your history`;
+  $("#r-preview").textContent = requestText().text;
+}
+async function copyText(text, msgEl) {
+  try { await navigator.clipboard.writeText(text); say(msgEl, "Copied. Paste it in Claude."); }
+  catch (e) { say(msgEl, "Your browser blocked copying. Select the text in the box and copy it.", true); }
+}
+function say(el, text, bad) { if (el) el.innerHTML = `<div class="toast ${bad ? "bad" : ""}">${esc(text)}</div>`; }
+async function folderId(key) {
+  const ids = (S.data.settings || {}).drive_ids || {};
+  if (ids[key]) return ids[key];
+  const found = payloadOf(await S.caps.mcp.callTool("Google Drive", "search_files",
+    { query: `title = '${FOLDERS[key]}' and mimeType = 'application/vnd.google-apps.folder'`, pageSize: 5, excludeContentSnippets: true })) || {};
+  if (!(found.files || []).length) throw { code: "no_folder", message: `The folder "${FOLDERS[key]}" wasn't found in your Drive.` };
+  return found.files[0].id;
+}
+async function createInDrive(key, title, text, btn, msgEl) {
+  btn.disabled = true; say(msgEl, "Saving to Google Drive…");
+  try {
+    const parentId = await folderId(key);
+    await S.caps.mcp.callTool("Google Drive", "create_file", { title, parentId, textContent: text, contentMimeType: "text/plain", disableConversionToGoogleType: true });
+    say(msgEl, `Saved "${title}" in ${FOLDERS[key]}.`);
+  } catch (e) {
+    say(msgEl, e && e.code === "no_folder" ? e.message : `${driveHelp(e && e.code)} Nothing was saved, so you can try again.`, true);
+  } finally { btn.disabled = false; }
+}
+function stampName() { const t = new Date(); return `${iso(t)} ${String(t.getHours()).padStart(2, "0")}${String(t.getMinutes()).padStart(2, "0")}`; }
+async function improveBrief(btn) {
+  const msg = $("#r-msg"), d = S.data, client = (d.clients || []).find(x => x.id === $("#r-client").value) || {};
+  const brand = (d.brands || []).find(b => [client.name, ...(client.brands || [])].map(x => String(x).toLowerCase()).includes(String(b.name).toLowerCase())) || {};
+  btn.disabled = true; say(msg, "Claude is rewriting the brief…");
+  const prompt = `Rewrite this request as a clear production brief for an AI photo/video studio. Keep the user's intent, do not invent products or claims.
+Cover: deliverables with quantities, the avatar, setting and light, mood, the product and how it is held, copy language, formats, quality mode, due date.
+Respect the brand rules. Under 170 words. Reply with only the brief text, in English.
+
+Brand: ${brand.name || client.name || "unknown"} · language: ${brand.language || "?"} · tone: ${brand.tone || "?"}
+Brand rules: ${(brand.rules || []).join("; ") || "none"}
+Never: ${(brand.do_not || []).join("; ") || "none"}
+Products: ${(brand.products || []).join(", ") || "none listed"}
+
+Request:
+${requestText().ask}`;
+  try {
+    const { text } = await S.caps.sample(prompt, { onText: ({ text }) => { $("#r-brief").value = text; } });
+    $("#r-brief").value = text.trim(); updateRequest(); say(msg, "Brief improved. Check it, then copy or send.");
+  } catch (e) { say(msg, e && e.code === "not_granted" ? "Claude isn't allowed for this page." : e && e.code === "rate_limited" ? "Too many requests right now. Try again in a minute." : "Claude couldn't answer. Try again.", true); }
+  finally { btn.disabled = false; }
+}
+
+/* ---------- teach ---------- */
+function renderTeach() {
+  const el = $("#p-teach");
+  if (!S.data) { el.innerHTML = blankState(); return; }
+  const brands = S.data.brands || [];
+  el.innerHTML = `<div class="block-head"><h2>Teach the studio</h2><span class="note">Claude reads every new rule before the next job and tells you what it learned.</span></div>
+  <div class="grid2">
+    <div class="block"><form id="teach" class="form" autocomplete="off">
+      <div class="field"><label for="t-scope">Applies to</label><select id="t-scope"><option value="ALL">Every brand (house rule)</option>${brands.map(b => `<option>${esc(b.name)}</option>`).join("")}</select></div>
+      <div class="field"><label for="t-kind">Kind</label><select id="t-kind"><option value="rule">Always do</option><option value="never">Never do</option><option value="lesson">Lesson from a job</option><option value="reference">Reference to study</option></select></div>
+      <div class="wide field"><label for="t-text">In plain words</label><textarea id="t-text" placeholder="e.g. For NOVA, the product always sits in the right hand, label facing the camera."></textarea></div>
+    </form>
+    <div class="btnrow" style="margin-top:10px">${S.caps.mcp ? '<button class="btn primary" type="button" id="b-teach">Add to the Library</button>' : ""}<button class="btn" type="button" id="b-teach-copy">Copy as a "remember…" message</button></div>
+    <div id="t-msg" aria-live="polite" style="margin-top:8px"></div>
+    <p class="note">Other ways: drop files (brand book, product photos, screenshots, a .txt with links) in <span class="mono">Library › ${esc(FOLDERS.inbox)}</span>, edit the Google Doc <span class="mono">HOUSE RULES — how we create</span>, or tell Claude "remember that…".</p></div>
+    <div class="block"><h2 style="margin-bottom:8px">What the studio knows</h2>
+      ${brands.map(b => `<h3>${esc(b.name)} <span class="muted mono">${esc(b.language || "")}${b.keyword ? " · keyword " + esc(b.keyword) : ""}</span></h3>
+        <ul class="list">${(b.rules || []).map(r => `<li>${esc(r)}</li>`).join("")}${(b.do_not || []).map(r => `<li class="neg">Never: ${esc(r)}</li>`).join("")}</ul>
+        <p class="note">Products: ${esc((b.products || []).join(", ") || "none yet")}</p>`).join("") || '<p class="note">No brands in the Library yet.</p>'}
+      <p class="note">${(S.data.recipes || {}).proven || 0} proven recipes, ${(S.data.packs || []).length} production packs: ${esc((S.data.packs || []).map(p => p.title).join(", "))}.</p></div>
+  </div>`;
+}
+function teachText() {
+  const scope = $("#t-scope").value, kind = $("#t-kind").value, text = $("#t-text").value.trim();
+  const label = { rule: "ALWAYS", never: "NEVER", lesson: "LESSON", reference: "REFERENCE" }[kind];
+  return { file: `RULE ${stampName()} ${scope === "ALL" ? "house" : scope} ${label}.txt`,
+           body: `${label} (${scope === "ALL" ? "all brands" : scope}): ${text}\nAdded from the console${$("#r-from") && $("#r-from").value ? " by " + $("#r-from").value : ""} on ${new Date().toLocaleString("en-GB")}.\n`,
+           chat: `Remember${scope === "ALL" ? "" : " for " + scope}: ${kind === "never" ? "never " : ""}${text}`, text };
+}
+
+/* ---------- ask ---------- */
+function askContext() {
+  const { runs, time } = filtered(), [a, b, label] = range(), projs = projById();
+  const g = (kr, kt) => groupBy(runs, time, kr, kt).map(r => ({ key: r.key, runs: r.runs, credits: +r.credits.toFixed(2), hours: +r.hours.toFixed(2), cost: r.cost === null ? null : +r.cost.toFixed(2), keeps: r.keeps, graded: r.graded }));
+  return { today: iso(new Date()), period: { from: a, to: b, label }, client_filter: $("#f-client").value, currency: cur(), settings: S.data.settings,
+    totals: metrics(runs, time), by_project: g(r => r.project || "(none)", t => t.project || "(none)"), by_client: g(clientOf, clientOf),
+    by_person: g(r => r.user || "-", t => t.user || "-"), by_model: g(r => r.model || "-", () => "-"),
+    projects_to_date: (S.data.projects || []).map(p => ({ id: p.id, name: p.name, client: p.client_name, status: p.status, due: p.due, fee: p.fee, budget_credits: p.budget_credits, totals: p.totals, revision_rounds: p.revision_rounds })),
+    alerts: alertsList().map(x => x[1].replace(/<[^>]+>/g, "")) };
+}
+function renderAsk() {
+  const el = $("#p-ask");
+  if (!S.data) { el.innerHTML = blankState(); return; }
+  const qs = ["How much did each client cost this period, in credits and money?", "Which projects are close to their budget or past their due date?",
+              "Which model gives us keepers for the fewest credits?", "How many hours did each person log, and on what?", "Is any project losing money?"];
+  el.innerHTML = `<div class="block-head"><h2>Ask about the numbers</h2><span class="note">Answers use only the console data for the period and client you picked above.</span></div>
+  <div class="block" style="display:grid;gap:10px">
+    <div class="chips">${qs.map(q => `<button class="chip" type="button" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+    <div class="field"><label for="a-q">Your question</label><textarea id="a-q" style="min-height:70px" placeholder="e.g. What did NOVA cost us last month, and how much of it was waste?"></textarea></div>
+    <div class="btnrow">${S.caps.sample ? '<button class="btn primary" type="button" id="b-ask">Ask Claude</button><button class="btn" type="button" id="b-stop" hidden>Stop</button>' : '<button class="btn primary" type="button" id="b-ask-copy">Copy the question for Claude</button><span class="note">Asking from the page works inside the Claude app; here, paste the question in Claude.</span>'}</div>
+    <div class="answer" id="a-out" aria-live="polite">${S.caps.sample ? "The answer appears here." : ""}</div>
+  </div>`;
+}
+let askCtl = null;
+async function ask() {
+  const q = $("#a-q").value.trim(), out = $("#a-out");
+  if (!q) { out.textContent = "Write a question first."; return; }
+  askCtl = new AbortController(); $("#b-ask").disabled = true; $("#b-stop").hidden = false; out.textContent = "Thinking…";
+  const prompt = `You are the finance and production analyst of an AI content studio (Avatar Studio). Answer the question using ONLY the JSON data below.
+Money: cost = credits × credit_value + hours × hourly_rate (in ${cur()}). If a value is null it is not set: say so instead of guessing.
+Be concise: at most 6 sentences or a short plain-text table. Mention project ids. Answer in the language of the question.
+
+QUESTION: ${q}
+
+DATA:
+${JSON.stringify(askContext()).slice(0, 120000)}`;
+  try {
+    await S.caps.sample(prompt, { signal: askCtl.signal, onText: ({ text }) => { out.textContent = text; } });
+  } catch (e) {
+    if (e && e.code !== "cancelled") out.textContent = (e.text ? e.text + "\n\n" : "") + (e.code === "not_granted" ? "Claude isn't allowed for this page." : e.code === "rate_limited" ? "Too many questions right now. Try again in a minute." : "Claude couldn't answer. Try again.");
+  } finally { $("#b-ask").disabled = false; $("#b-stop").hidden = true; }
+}
+
+/* ---------- report ---------- */
+function reportRows(sel) {
+  const { runs, time } = filtered(), projs = projById();
+  sel = sel || ($("#rp-project") ? $("#rp-project").value : "all");
+  const R = sel === "all" ? runs : runs.filter(r => String(r.project || "").toUpperCase() === sel);
+  const T = sel === "all" ? time : time.filter(t => String(t.project || "").toUpperCase() === sel);
+  const byP = groupBy(R, T, r => String(r.project || "(no project)").toUpperCase(), t => String(t.project || "(no project)").toUpperCase()).map(r => {
+    const p = projs[r.key] || {}; const t = p.totals || {};
+    return { project: r.key, name: p.name || "", client: p.client_name || "", status: p.status || "", runs: r.runs, outputs: r.outputs, keeps: r.keeps,
+             credits: r.credits, credits_eur: r.eurC, hours: r.hours, time_eur: r.eurT, period_cost: r.cost, cost_to_date: t.cost ?? null,
+             fee: has(p.fee) ? num(p.fee) : null, margin_to_date: t.margin ?? null, revision_rounds: p.revision_rounds || 0 };
+  });
+  return { R, T, byP, total: metrics(R, T), byU: groupBy(R, T, r => r.user || "-", t => t.user || "-") };
+}
+function renderReport() {
+  const el = $("#p-report");
+  if (!S.data) { el.innerHTML = blankState(); return; }
+  const keep = $("#rp-project") ? $("#rp-project").value : "all";
+  const cl = $("#f-client").value, ps = (S.data.projects || []).filter(p => cl === "all" || p.client === cl);
+  const [a, b, label] = range();
+  const { byP, total, byU } = reportRows(keep);
+  el.innerHTML = `<div class="block-head"><h2>Costs report</h2><span class="note">${esc(label)}${a !== "0000-00-00" ? ` · ${esc(a)} → ${esc(b)}` : ""} · ${esc($("#f-client").selectedOptions[0].textContent)}</span></div>
+  <div class="btnrow"><div class="field"><label for="rp-project">Project</label><select id="rp-project"><option value="all">All projects</option>${ps.map(p => `<option value="${esc(p.id.toUpperCase())}">${esc(p.id)} · ${esc(p.name)}</option>`).join("")}</select></div>
+    <button class="btn primary" type="button" id="b-csv">Download CSV</button><button class="btn" type="button" id="b-tsv">Copy for a spreadsheet</button>${hasClaude ? "" : '<button class="btn" type="button" id="b-print">Print or save as PDF</button>'}<span id="rp-msg" aria-live="polite"></span></div>
+  <div class="kpis">${kpi("Credits", fmt(total.credits, 2), "cr", money(total.eurC))}${kpi("Hours", fmt(total.hours, 2), "h", money(total.eurT))}${kpi("Total cost", money(total.cost), "", "credits € + time €")}${kpi("Keepers", fmt(total.keeps, 0), "", has(total.per_keep) ? money(total.per_keep) + " each" : "")}</div>
+  <div class="block scroll"><h3>By project</h3><table><thead><tr><th>Project</th><th>Status</th><th class="n">Runs</th><th class="n">Kept</th><th class="n">Credits</th><th class="n">Credits €</th><th class="n">Hours</th><th class="n">Time €</th><th class="n">Period cost</th><th class="n">Cost to date</th><th class="n">Fee</th><th class="n">Margin</th><th class="n">Rounds</th></tr></thead><tbody>
+    ${byP.map(r => `<tr><td><span class="mono">${esc(r.project)}</span> ${esc(r.name)}</td><td>${r.status ? `<span class="pill ${esc(r.status)}">${esc(r.status)}</span>` : ""}</td><td class="n">${r.runs}</td><td class="n">${r.keeps}</td><td class="n">${fmt(r.credits, 2)}</td><td class="n">${money(r.credits_eur)}</td><td class="n">${fmt(r.hours, 2)}</td><td class="n">${money(r.time_eur)}</td><td class="n">${money(r.period_cost)}</td><td class="n">${money(r.cost_to_date)}</td><td class="n">${money(r.fee)}</td><td class="n ${has(r.margin_to_date) && r.margin_to_date < 0 ? "neg" : ""}">${money(r.margin_to_date)}</td><td class="n">${r.revision_rounds}</td></tr>`).join("") || '<tr><td colspan="13" class="muted">No activity in this period.</td></tr>'}
+  </tbody></table></div>
+  <div class="block scroll"><h3>By person</h3><table><thead><tr><th>Person</th><th class="n">Runs</th><th class="n">Credits</th><th class="n">Hours</th><th class="n">Cost</th></tr></thead><tbody>
+    ${byU.map(r => `<tr><td>${esc(r.key)}</td><td class="n">${r.runs}</td><td class="n">${fmt(r.credits, 2)}</td><td class="n">${fmt(r.hours, 2)}</td><td class="n">${money(r.cost)}</td></tr>`).join("") || '<tr><td colspan="5" class="muted">No activity.</td></tr>'}
+  </tbody></table></div>
+  <p class="note">Cost = credits × ${has((S.data.settings || {}).credit_value) ? esc(S.data.settings.credit_value) + " " + esc(cur()) : "(€ per credit not set)"} + hours × ${has((S.data.settings || {}).hourly_rate) ? esc(S.data.settings.hourly_rate) + " " + esc(cur()) : "(hourly rate not set)"}. Hours are active work time (idle gaps capped) plus time added by hand. For the full report with models and days, ask Claude: "costs report for NOVA, September".</p>`;
+  $("#rp-project").value = keep;
+}
+function toCSV(rows, sep = ",") {
+  if (!rows.length) return "";
+  const cols = Object.keys(rows[0]);
+  const cell = v => { const s = v === null || v === undefined ? "" : typeof v === "number" ? String(Math.round(v * 100) / 100) : String(v); return sep === "," && /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s.replace(/\t|\n/g, " "); };
+  return [cols.join(sep), ...rows.map(r => cols.map(c => cell(r[c])).join(sep))].join("\n");
+}
+async function downloadCSV(btn) {
+  const { byP } = reportRows(), [a, b] = range(), msg = $("#rp-msg");
+  const name = `avatar-studio-costs_${a === "0000-00-00" ? "all" : a}_${b === "9999-12-31" ? "today" : b}.csv`, csv = "﻿" + toCSV(byP);
+  if (S.caps.downloads) {
+    try { await S.caps.downloads.save({ filename: name, data: csv }); say(msg, "Saved."); }
+    catch (e) { if (e && e.code !== "declined") say(msg, "The download isn't available here. Use “Copy for a spreadsheet”.", true); }
+    return;
+  }
+  if (hasClaude) { say(msg, "Downloads aren't available in this view. Use “Copy for a spreadsheet”.", true); return; }
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" })), a2 = document.createElement("a");
+  a2.href = url; a2.download = name; document.body.append(a2); a2.click(); a2.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+/* ---------- wiring ---------- */
+function renderAll() {
+  renderStatus();
+  const n = (S.data && (S.data.requests || []).length) || 0;
+  $("#t-request").innerHTML = "New request" + (n ? `<span class="count" title="waiting in the queue">${n}</span>` : "");
+  renderOverview(); renderProjects(); renderRequest(); renderTeach(); renderAsk(); renderReport();
+}
+function showTab(t) {
+  S.tab = t; store.set("as-tab", t);
+  for (const b of document.querySelectorAll(".tab")) b.setAttribute("aria-selected", String(b.dataset.tab === t));
+  for (const p of document.querySelectorAll("section.panel")) p.hidden = p.id !== "p-" + t;
+}
+document.addEventListener("click", async e => {
+  const t = e.target.closest("[data-tab]"); if (t) { showTab(t.dataset.tab); return; }
+  const pj = e.target.closest("[data-project]");
+  if (pj && pj.dataset.project) { S.selected = pj.dataset.project; showTab("projects"); renderProjects(); const d = $("#detail"); if (d) d.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
+  const pack = e.target.closest("[data-pack]");
+  if (pack) { const p = (S.data.packs || []).find(x => x.id === pack.dataset.pack); for (const i of document.querySelectorAll("[data-item]")) i.value = 0;
+              for (const d of (p || {}).deliverables || []) { const i = $("#q-" + CSS.escape(d.item)); if (i) i.value = d.qty || 1; } updateRequest(); return; }
+  const chip = e.target.closest("[data-q]"); if (chip) { $("#a-q").value = chip.dataset.q; return; }
+  const id = e.target.id;
+  if (id === "b-refresh" || id === "b-refresh2") loadDrive(true);
+  else if (id === "b-copy") copyText(requestText().text, $("#r-msg"));
+  else if (id === "b-send") { const r = requestText(); if (!/^- \d/m.test(r.text) && !$("#r-brief").value.trim()) { say($("#r-msg"), "Choose what to make or write a brief first.", true); return; }
+                              createInDrive("requests", `REQ ${stampName()} ${r.title.replace(/[\\/:*?"<>|]/g, "-")}.md`, r.text, e.target, $("#r-msg")); }
+  else if (id === "b-improve") improveBrief(e.target);
+  else if (id === "b-teach") { const t2 = teachText(); if (!t2.text) { say($("#t-msg"), "Write the rule first.", true); return; } createInDrive("inbox", t2.file, t2.body, e.target, $("#t-msg")); }
+  else if (id === "b-teach-copy") { const t2 = teachText(); if (!t2.text) { say($("#t-msg"), "Write the rule first.", true); return; } copyText(t2.chat, $("#t-msg")); }
+  else if (id === "b-ask") ask();
+  else if (id === "b-stop") askCtl && askCtl.abort();
+  else if (id === "b-ask-copy") copyText($("#a-q").value.trim() || "Costs report for this month by project", $("#a-out"));
+  else if (id === "b-csv") downloadCSV(e.target);
+  else if (id === "b-tsv") copyText(toCSV(reportRows().byP, "\t"), $("#rp-msg"));
+  else if (id === "b-print") window.print();
+});
+document.addEventListener("input", e => {
+  if (e.target.closest("#req")) { if (e.target.id === "r-from") store.set("as-name", e.target.value); updateRequest(); }
+});
+document.addEventListener("change", e => {
+  const id = e.target.id;
+  if (id === "f-period") { const c = e.target.value === "custom"; $("#w-from").hidden = !c; $("#w-to").hidden = !c; store.set("as-period", e.target.value); if (S.data) renderAll(); }
+  else if (id === "f-from" || id === "f-to" || id === "f-client") { if (S.data) renderAll(); }
+  else if (id === "r-client") { store.set("as-client", e.target.value); fillReqSelects(); updateRequest(); }
+  else if (id === "r-project") { $("#w-newp").hidden = e.target.value !== "__new"; updateRequest(); }
+  else if (id === "rp-project") renderReport();
+  else if (id === "f-file") {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => { try { setData(JSON.parse(String(rd.result).replace(/^﻿/, "")), "file", ""); } catch (err) { S.driveMsg = err.message; alertBox(err.message); } };
+    rd.readAsText(f);
+  }
+});
+document.addEventListener("toggle", e => { if (e.target.id === "closed") store.set("as-closed", e.target.open ? "1" : "0"); }, true);
+function alertBox(text) { const el = $("#p-overview"); el.insertAdjacentHTML("afterbegin", `<div class="toast bad">${esc(text)}</div>`); }
+
+(function boot() {
+  const p = store.get("as-period"); if (p && [...$("#f-period").options].some(o => o.value === p)) { $("#f-period").value = p; if (p === "custom") { $("#w-from").hidden = false; $("#w-to").hidden = false; } }
+  const t = store.get("as-tab"); if (t && document.getElementById("p-" + t)) showTab(t);
+  if (EMBEDDED) { try { setData(EMBEDDED, "embedded"); } catch (e) { renderAll(); } } else renderAll();
+  if (!hasClaude) return;
+  Promise.all([window.claude.use("mcp"), window.claude.use("sample"), window.claude.use("downloads")]).then(([mcp, sample, downloads]) => {
+    S.caps = { mcp, sample, downloads };
+    if (S.data) renderAll(); else renderAll();
+    if (mcp) loadDrive(false); else { S.drive = S.data ? "idle" : "unavailable"; renderStatus(); if (!S.data) renderAll(); }
+  }).catch(() => { S.drive = "unavailable"; renderAll(); });
+})();
+</script>

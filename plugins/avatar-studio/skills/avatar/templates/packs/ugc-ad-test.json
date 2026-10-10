@@ -1,0 +1,18 @@
+{
+  "id": "ugc-ad-test",
+  "title": "UGC ad test (3 hooks)",
+  "for": "Three ad variations with different hooks to find the winner before scaling spend.",
+  "quality": "test-then-final",
+  "deliverables": [
+    {"item": "photo", "qty": 3, "label": "Start frames (one per hook)"},
+    {"item": "video10", "qty": 3, "label": "10 s UGC clips"},
+    {"item": "reel", "qty": 3, "label": "Edited ads with captions and end card"},
+    {"item": "formats", "qty": 3, "label": "9:16, 4:5 and 1:1 versions"}
+  ],
+  "steps": [
+    "Write 3 hooks in the client's language (first 2 seconds decide)",
+    "Start frames with the angle role, then video role per hook",
+    "Assemble reels with end card + keyword",
+    "Deliver with a hook-by-hook MANIFEST so the client can A/B them"
+  ]
+}

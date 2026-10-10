@@ -1,0 +1,26 @@
+{
+  "name": "avatar-studio",
+  "displayName": "Avatar Studio",
+  "version": "1.2.0",
+  "description": "AI avatar and content studio for agencies: hyper-real avatars, product photos, videos and montages with Higgsfield, saved to Google Drive, with clients, projects, time tracking, costs per project, estimates, client delivery packs with AI labels and a console.",
+  "author": {
+    "name": "YucaProject",
+    "url": "https://github.com/MrIgnacio2025/avatar-studio"
+  },
+  "homepage": "https://github.com/MrIgnacio2025/avatar-studio",
+  "repository": "https://github.com/MrIgnacio2025/avatar-studio",
+  "license": "LicenseRef-AvatarStudio-Use",
+  "keywords": [
+    "avatar",
+    "higgsfield",
+    "ai-images",
+    "ai-video",
+    "ugc",
+    "agency",
+    "time-tracking",
+    "google-drive"
+  ],
+  "icon": "assets/icon.png",
+  "privacyPolicyUrl": "https://github.com/MrIgnacio2025/avatar-studio/blob/main/PRIVACY.md",
+  "supportUrl": "https://github.com/MrIgnacio2025/avatar-studio/issues"
+}

@@ -1,0 +1,25 @@
+{
+  "_comment": "Plugin defaults. Prices are left empty on purpose: each agency sets its own (ratecard --price photo=60). Hours are starting assumptions; replace them with your real averages (the report shows actual hours per project). Agency/RATECARD.json overrides any field.",
+  "currency": "EUR",
+  "items": {
+    "avatar":   {"label": "New avatar: hero options, chosen hero, identity sheet", "price": null, "hours": 1.0,
+                 "roles": [{"role": "hero", "count": 4, "mode": "test"}, {"role": "hero", "count": 2, "mode": "final"},
+                           {"role": "edit", "count": 1, "mode": "final"}, {"role": "upscale", "count": 1, "mode": "final"}]},
+    "packshot": {"label": "Product packshot with the exact label", "price": null, "hours": 0.25,
+                 "roles": [{"role": "product", "count": 2, "mode": "test"}, {"role": "product", "count": 1, "mode": "final"}]},
+    "photo":    {"label": "Final photo: avatar + product in a new angle or scene", "price": null, "hours": 0.3,
+                 "roles": [{"role": "angle", "count": 3, "mode": "test"}, {"role": "angle", "count": 1, "mode": "final"},
+                           {"role": "upscale", "count": 1, "mode": "final"}]},
+    "edit":     {"label": "Targeted fix of an existing image", "price": null, "hours": 0.15,
+                 "roles": [{"role": "edit", "count": 1, "mode": "test"}, {"role": "edit", "count": 1, "mode": "final"}]},
+    "video5":   {"label": "5 s clip: animate a still or make the avatar talk", "price": null, "hours": 0.5,
+                 "roles": [{"role": "i2v", "count": 2, "mode": "test"}, {"role": "i2v", "count": 1, "mode": "final"}]},
+    "video10":  {"label": "10 s multi-reference video", "price": null, "hours": 0.75,
+                 "roles": [{"role": "video", "count": 1, "mode": "test"}, {"role": "video", "count": 1, "mode": "final"}]},
+    "carousel": {"label": "Carousel, up to 8 slides (rendered locally, no credits)", "price": null, "hours": 0.5, "roles": []},
+    "reel":     {"label": "Reel up to 15 s with end card (assembled locally)", "price": null, "hours": 0.6, "roles": []},
+    "formats":  {"label": "Every placement of one asset (4:5, 9:16, 16:9, 1:1)", "price": null, "hours": 0.05, "roles": []},
+    "approval": {"label": "Client approval PDF", "price": null, "hours": 0.1, "roles": []},
+    "analysis": {"label": "Deep analysis of a reference link, turned into a reusable recipe", "price": null, "hours": 0.4, "roles": []}
+  }
+}

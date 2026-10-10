@@ -1,0 +1,52 @@
+{
+  "_comment": "Avatar Bible template. `studio.py new` copies this, then Claude fills it from the brief. Empty strings = not decided yet. Rules: age 25–35 or 40–50, original character or real person WITH consent.",
+  "id": "",
+  "name": "",
+  "client": "",
+  "use": "",
+  "status": "draft",
+  "subject_type": "human",
+  "identity": {
+    "age": null,
+    "gender": "",
+    "heritage": "",
+    "look": "good-looking but real, not plastic; natural asymmetry",
+    "body": { "height": "", "build": "", "weight": "" },
+    "face": "",
+    "eyes": "",
+    "brows": "",
+    "hair": { "color": "", "texture": "", "length": "", "style": "" },
+    "skin": { "tone": "", "undertone": "", "marks": [], "imperfections": [] },
+    "signature_detail": "",
+    "makeup": "",
+    "hands_nails": "",
+    "personality": []
+  },
+  "wardrobe": { "default_look": "", "items": [], "anchors": [] },
+  "palette": [],
+  "world": {
+    "setting": "",
+    "background": "flat neutral light grey studio",
+    "light": { "source": "large soft window light", "direction": "upper camera-left, 45°", "kelvin": 5200, "fill": "gentle white bounce" },
+    "camera": { "body": "Canon EOS R5", "lens": "85 mm", "aperture": "f/2.0", "grain": "light 35 mm film grain" },
+    "grade": "natural colour, true-to-life skin tones"
+  },
+  "voice": { "source": "none", "voice_id": "", "consent_file": "" },
+  "locks": {
+    "identity_line": "",
+    "realism": "full",
+    "negatives": []
+  },
+  "rights": { "origin": "original", "consent_file": "", "ai_label": true },
+  "soul": { "id": null, "model": "" },
+  "assets": {
+    "hero": "",
+    "hero_candidates": [],
+    "sheet_3panel": "",
+    "sheet_5view": "",
+    "board": "",
+    "prop_sheets": []
+  },
+  "defaults": { "aspect": "4:5", "image_model": "", "video_model": "" },
+  "history": []
+}
